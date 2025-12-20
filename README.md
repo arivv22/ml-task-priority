@@ -127,6 +127,7 @@ The trained model is exposed via a FastAPI service.
 ### Endpoints
 - `POST /predict` – predict task priority
 - `GET /health` – service health check
+- `GET /metrics` – check metrics total request
 
 Input validation is enforced using Pydantic schemas to ensure robustness against malformed requests.
 
@@ -139,7 +140,8 @@ The system is containerized using Docker to ensure:
 - easy local testing,
 - straightforward cloud deployment.
 
-The API can be launched locally or deployed to any container-based platform.
+The service is deployed on Kubernetes using a Deployment, Service, and optional Horizontal Pod Autoscaler (HPA), enabling rolling updates and fault tolerance.
+
 
 ---
 
@@ -151,6 +153,7 @@ The system logs:
 - confidence levels.
 
 A Kolmogorov–Smirnov (KS) test is used to detect potential data drift by comparing training and live feature distributions.
+Drift detection is executed periodically via CI/CD, and significant drift automatically triggers model retraining.
 
 This enables early detection of behavior changes that may degrade model performance.
 
@@ -171,20 +174,32 @@ Each issue is intentionally reproduced, analyzed, and mitigated to demonstrate r
 
 ```
 ml-task-priority/
+├── .github/
+|   ├── workflows/
+│   │   ├──ci.yaml
+│   │   └── retrain.yml
 ├── data/
 │   └── generate_data.py
+├── k8s/
+│   ├── deployment.yaml
+|   ├── service.yaml
+|   └── hpa.yaml
+├── scripts/
+|   └── check_and_retrain.py
 ├── src/
 │   ├── features/
 │   │   └── build_features.py
 │   ├── model/
 │   │   ├── train.py
-│   │   └── evaluate.py
+│   │   ├── evaluate.py
+│   │   └── retrain.py
 │   ├── api/
 │   │   └── main.py
 │   ├── monitoring/
 │   │   ├── drift.py
-│   │   └── logging.py
-├── tests/
+│   │   ├── logging.py
+│   │   ├── metrics.py
+│   │   └── prediction_log.py
 ├── Dockerfile
 ├── docker-compose.yml
 ├── model.joblib
@@ -207,6 +222,10 @@ ml-task-priority/
 
 ### 4. Start API
 ```uvicorn src.api.main:app --reload```
+
+### 5. Run on Kubernetes (optional)
+```kubectl apply -f k8s/```
+
 
 --- 
 ## Future Improvements
