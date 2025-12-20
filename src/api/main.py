@@ -9,6 +9,9 @@ from fastapi import Request
 from fastapi.responses import JSONResponse
 import logging
 from src.monitoring.prediction_log import log_prediction
+from prometheus_client import generate_latest, CONTENT_TYPE_LATEST
+from fastapi.responses import Response
+
 
 app = FastAPI(title="Task Priority API")
 app.middleware("http")(log_requests)
@@ -50,3 +53,10 @@ def predict(task: TaskInput):
     log_prediction(task.model_dump(), int(pred))
 
     return {"priority": int(pred)}
+
+@app.get("/metrics")
+def metrics():
+    return Response(
+        content=generate_latest(),
+        media_type=CONTENT_TYPE_LATEST
+    )
