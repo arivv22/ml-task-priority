@@ -169,7 +169,7 @@ Each issue is intentionally reproduced, analyzed, and mitigated to demonstrate r
 
 ## Project Structure
 
-ml-task-priority/
+```ml-task-priority/
 ├── data/
 │   └── generate_data.py
 ├── src/
@@ -189,7 +189,7 @@ ml-task-priority/
 ├── model.joblib
 ├── requirements.txt
 ├── README.md
-
+```
 
 ---
 
