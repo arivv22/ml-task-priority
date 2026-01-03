@@ -226,6 +226,12 @@ ml-task-priority/
 ### 5. Run on Kubernetes (optional)
 ```kubectl apply -f k8s/```
 
+---
+## Live Demo
+API: https://api.ml-task-priority-ariev.fun  
+Swagger UI: https://api.ml-task-priority-ariev.fun/docs
+
+
 
 --- 
 ## Future Improvements
